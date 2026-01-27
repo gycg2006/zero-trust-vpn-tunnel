@@ -187,48 +187,37 @@ sudo systemctl start wg-quick@wg0
 ## 📝 Conclusão
 
 #### Estrutura do Projeto
-```mermaid
-%%{init: {'theme': 'base', 'themeVariables': { 'primaryColor': '#ffcc00', 'edgeLabelBackground':'#ffffff', 'tertiaryColor': '#f4f4f4'}}}%%
-graph LR
-    subgraph LOCAL ["🏠 CASA / LOCAL"]
-        direction TB
-        L1["Máquina Local"] --> L2("Interface wg0\n(IP: 10.0.0.2)")
-    end
-
-    subgraph INTERNET ["🌐 INTERNET PÚBLICA"]
-        TUNNEL{{"Túnel Criptografado\nUDP Porta 51820\n(Keepalive: 25s)"}}
-    end
-
-    subgraph CLOUD ["☁️ NUVEM (VPS)"]
-        direction TB
-        V1["IP Público\n(200.x.x.x)"]
-        V2{"Firewall Externo\n✅ 51820 UDP (Open)\n❌ 27017 TCP (Closed)"}
-        V3("Interface wg0\n(IP: 10.0.0.1)")
-        V4["⚙️ Regras IPTables\n(DNAT / Forward)"]
-        
-        subgraph DOCKER ["🐳 DOCKER INTERNO"]
-             D1[("Rede Bridge\n172.20.0.0/24")]
-             D2[("🍃 Container MongoDB\n(IP: 172.20.0.3)")]
-        end
-    end
-
-    %% Fluxo da Conexão
-    L2 ====>|Conexão Segura| TUNNEL
-    TUNNEL ====> V1
-    V1 --> V2
-    V2 -- "Tráfego WireGuard Permitido" --> V3
-    V3 --> V4
-    V4 -- "Roteamento para Container" --> D1
-    D1 --> D2
-
-    %% Estilização (Opcional, para dar um toque profissional)
-    classDef security fill:#ffebee,stroke:#d32f2f,stroke-width:2px,color:#000;
-    classDef db fill:#e8f5e9,stroke:#388e3c,stroke-width:2px,color:#000;
-    classDef interface fill:#e3f2fd,stroke:#1565c0,stroke-width:1px,color:#000;
-    
-    class V2,V4 security;
-    class D2 db;
-    class L2,V3 interface;
+```Plaintext
+                            CASA / LOCAL                                NUVEM (VPS)
+                        +-----------------+             +---------------------------------------+
+                        |  Máquina Local  |             |             Endereço Público          |
+                        |  (10.0.0.2)     |             |              (200.x.x.x)              |
+                        +-------+---------+             +-------------------+-------------------+
+                                |                                           |
+                                |      Túnel Criptografado (UDP 51820)      |
+                                +===========================================> [ Firewall Externo  ]
+                                |      (Persistent Keepalive: 25s)          | [ Porta 51820 Open  ]
+                                |                                           | [ Porta 27017 Closed]
+                                |                                             +---------+---------+
+                                |                                                       |
+                        +-------v---------+                                   +---------v---------+
+                        |  Interface wg0  |                                   |   Interface wg0   |
+                        |   (WireGuard)   |                                   |    (10.0.0.1)     |
+                        +-----------------+                                   +---------+---------+
+                                                                                        |
+                                                                               [ Regras IPTables ]
+                                                                               [ DNAT / Forward  ]
+                                                                                        |
+                                                                              +---------v---------+
+                                                                              |  Rede Docker      |
+                                                                              |  (172.20.0.0/24)  |
+                                                                              +---------+---------+
+                                                                                        |
+                                                                              +---------v---------+
+                                                                              | Container MongoDB |   
+                                                                              |   (172.20.0.3)    |
+                                                                              +-------------------+
+ 
 ```
 Este projeto demonstra a viabilidade de criar uma infraestrutura de nuvem híbrida com custo zero de software, utilizando ferramentas robustas. 
 
