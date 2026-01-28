@@ -1,0 +1,13 @@
+[Interface]
+Address = 10.0.0.1/24
+PrivateKey = <CHAVE_PRIVADA_DA_VPS>
+ListenPort = 51820
+
+PostUp = iptables -t nat -A PREROUTING -p tcp -d 10.0.0.1 --dport 27017 -j DNAT --to-destination 172.20.0.3:27017
+
+PostUp = iptables -I INPUT -i wg0 -s 10.0.0.2 -p tcp --dport 27017 -j ACCEPT
+PostUp = iptables -A INPUT -p tcp --dport 27017 -j DROP
+
+[Peer]
+PublicKey = <CHAVE_PUBLICA_LOCAL>
+AllowedIPs = 10.0.0.2/32
