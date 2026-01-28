@@ -1,9 +1,0 @@
-[Interface]
-Address = 10.0.0.2/24
-PrivateKey = <CHAVE_PRIVADA_LOCAL>
-
-[Peer]
-PublicKey = <CHAVE_PUBLICA_DA_VPS>
-Endpoint = <IP_PUBLICO_DA_VPS>:51820
-AllowedIPs = 10.0.0.0/24
-PersistentKeepalive = 25
